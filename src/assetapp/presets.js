@@ -15,6 +15,18 @@ export const PRESETS = [
     options: { triangles: 30000, maxTexture: 1024, textureFormat: "webp", size: null }
   },
   {
+    id: "mobile-mid",
+    name: "Mobile, mid phones",
+    blurb: "Clean, cut to 20,000 triangles, 1024 px textures, two distance copies.",
+    options: { triangles: 20000, maxTexture: 1024, textureFormat: "keep", size: null, lods: 2 }
+  },
+  {
+    id: "mobile-high",
+    name: "Mobile, high end phones",
+    blurb: "Clean, cut to 40,000 triangles, 2048 px textures, two distance copies.",
+    options: { triangles: 40000, maxTexture: 2048, textureFormat: "keep", size: null, lods: 2 }
+  },
+  {
     id: "se-car",
     name: "Street Empire car",
     blurb: "Splits the four wheels, builds the window mask, one material.",

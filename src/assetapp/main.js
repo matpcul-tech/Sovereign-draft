@@ -237,6 +237,7 @@ function pickPreset(id) {
     <label class="field">Clean wall and roof texture (buildings)<select id="o-walls">${[["off", "Off"], ["auto", "Auto (read the old paint)"], ["stucco", "Stucco"], ["block", "Block"], ["brick", "Brick"]].map(([v, l]) => `<option value="${v}"${(o.walls || "off") === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
     <label class="field">Remove baked light<select id="o-light">${[["off", "Off"], ["light", "Light (take most of it out)"], ["strong", "Strong (take all of it out)"]].map(([v, l]) => `<option value="${v}"${(o.delight || "off") === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
     <label class="field">Make surface maps<select id="o-maps">${[["off", "Off"], ["light", "Light relief"], ["strong", "Strong relief"]].map(([v, l]) => `<option value="${v}"${(o.surfaceMaps || "off") === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+    <label class="field">Distance copies (LODs)<select id="o-lods">${[[0, "Off"], [1, "One (half the triangles)"], [2, "Two (half, then a fifth)"]].map(([v, l]) => `<option value="${v}"${(o.lods || 0) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
     <label class="field">Compress geometry<select id="o-zip">${[["", "Same as the source"], ["on", "On (smaller, needs the Meshopt decoder)"], ["off", "Off (opens everywhere)"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
     <div>
       ${[["o-debris", "Remove floating debris", o.removeDebris], ["o-facing", "Fix inside-out faces", o.fixFacing], ["o-normals", "Fix normals", o.fixNormals], ["o-ground", "Set on the ground", o.ground], ["o-center", "Center it", o.center], ["o-anim", "Drop animations", o.dropAnimations], ["o-color", "Hold color to the shared standard", o.colorStandard], ["o-win", "Light the windows and signs, name the doors (buildings)", o.windowLights]]
@@ -262,6 +263,7 @@ function readOptions() {
     walls: $("#o-walls").value,
     delight: $("#o-light").value,
     surfaceMaps: $("#o-maps").value,
+    lods: parseInt($("#o-lods").value, 10) || 0,
     compress: zip === "on" ? true : zip === "off" ? false : null,
     removeDebris: $("#o-debris").checked, fixFacing: $("#o-facing").checked, fixNormals: $("#o-normals").checked,
     ground: $("#o-ground").checked, center: $("#o-center").checked, dropAnimations: $("#o-anim").checked, colorStandard: $("#o-color").checked, windowLights: $("#o-win").checked,
