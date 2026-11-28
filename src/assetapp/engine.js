@@ -38,7 +38,8 @@ export const DEFAULTS = {
   compress: null,         // Meshopt geometry compression. null keeps whatever the source used
   requireSkeleton: false, // fail when the model has no skeleton
   requireClosed: false,   // fail on any open edge (3D printing)
-  maxBytes: null          // fail when the finished file is larger
+  maxBytes: null,         // fail when the finished file is larger
+  lods: 0                 // 0, 1 or 2: lighter copies of every mesh for distance, as nodes named _LOD1 and _LOD2
 };
 
 const TRIANGLES = 4;
@@ -52,6 +53,15 @@ const RELIEF = { light: 2, strong: 4 };
 const BAKED_FLOOR = 1.08;
 // When this share of the surface faces straight along an axis, the model is a box of walls.
 const BOXY = 0.75;
+// Lighter copies for distance: the share of the full model's triangles each keeps, how far its surface may
+// move (as a share of the mesh size), and the screen height in Unity's LOD Group under which it takes over.
+export const LODS = [
+  { level: 1, keep: 0.5, error: 0.02, screen: 0.35 },
+  { level: 2, keep: 0.2, error: 0.06, screen: 0.12 }
+];
+export const LOD_CULL = 0.02;
+// A mesh under this many triangles is already light. It gets no copies.
+const LOD_FLOOR = 300;
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 let ioReady = null;
@@ -116,8 +126,95 @@ function sceneOf(doc) {
 function meshNodes(doc) {
   const out = [];
   const scene = sceneOf(doc);
-  if (scene) scene.traverse((node) => { if (node.getMesh()) out.push(node); });
+  if (scene) scene.traverse((node) => { if (node.getMesh() && !lodLevel(node)) out.push(node); });
   return out;
+}
+
+// 0 for the full model, 1 or 2 for a distance copy this app made.
+function lodLevel(node) {
+  const extras = node.getExtras();
+  return extras && extras.sovereignLod > 0 ? extras.sovereignLod : 0;
+}
+
+function lodNodes(doc) {
+  const out = [];
+  const scene = sceneOf(doc);
+  if (scene) scene.traverse((node) => { if (node.getMesh() && lodLevel(node)) out.push(node); });
+  return out;
+}
+
+function trianglesOf(mesh) {
+  let n = 0;
+  for (const prim of mesh.listPrimitives()) {
+    if (prim.getMode() !== TRIANGLES) continue;
+    const idx = prim.getIndices(), pos = prim.getAttribute("POSITION");
+    n += Math.floor((idx ? idx.getCount() : pos ? pos.getCount() : 0) / 3);
+  }
+  return n;
+}
+
+// Distance copies of every mesh. Each copy is its own node beside the full one, named the way Unity reads a
+// LOD Group from (name_LOD0, name_LOD1, name_LOD2), with the same place, materials and skeleton. A copy keeps
+// only the corners it still uses, so it costs what it shows.
+async function addLods(doc, buffer, options, log) {
+  const levels = LODS.slice(0, Math.max(0, Math.min(2, options.lods | 0)));
+  if (!levels.length) return null;
+  await MeshoptSimplifier.ready;
+  const made = { meshes: 0, skipped: 0, levels: levels.map((l) => ({ level: l.level, triangles: 0 })), full: 0 };
+  for (const node of meshNodes(doc)) {
+    const mesh = node.getMesh();
+    const full = trianglesOf(mesh);
+    if (full < LOD_FLOOR || mesh.listPrimitives().some((p) => p.listTargets().length || p.getMode() !== TRIANGLES)) { made.skipped++; continue; }
+    const base = (node.getName() || mesh.getName() || "mesh").replace(/_LOD0$/i, "");
+    const lock = mesh.listPrimitives().length > 1;
+    let last = full, any = false;
+    for (const lod of levels) {
+      const copy = doc.createMesh(base + "_LOD" + lod.level);
+      let kept = 0;
+      for (const prim of mesh.listPrimitives()) {
+        const pos = prim.getAttribute("POSITION");
+        const source = indicesOf(prim);
+        const flat = pos.getArray() instanceof Float32Array && !pos.getNormalized() ? pos.getArray() : Float32Array.from({ length: pos.getCount() * 3 }, (_, i) => pos.getElement(Math.floor(i / 3), [0, 0, 0])[i % 3]);
+        const target = Math.max(3, Math.floor(source.length / 3 * lod.keep) * 3);
+        const [indices] = MeshoptSimplifier.simplify(Uint32Array.from(source), flat, 3, target, lod.error, lock ? ["LockBorder"] : []);
+        if (!indices.length) continue;
+        // only the corners the copy still uses, in the order it first meets them
+        const remap = new Int32Array(pos.getCount()).fill(-1);
+        const order = [];
+        const next = new Uint32Array(indices.length);
+        for (let i = 0; i < indices.length; i++) {
+          const v = indices[i];
+          if (remap[v] < 0) { remap[v] = order.length; order.push(v); }
+          next[i] = remap[v];
+        }
+        const out = doc.createPrimitive().setMode(TRIANGLES).setMaterial(prim.getMaterial());
+        for (const semantic of prim.listSemantics()) {
+          const from = prim.getAttribute(semantic), size = from.getElementSize(), a = from.getArray();
+          const b = new a.constructor(order.length * size);
+          for (let i = 0; i < order.length; i++) for (let k = 0; k < size; k++) b[i * size + k] = a[order[i] * size + k];
+          out.setAttribute(semantic, doc.createAccessor().setType(from.getType()).setNormalized(from.getNormalized()).setArray(b).setBuffer(buffer));
+        }
+        out.setIndices(doc.createAccessor().setType("SCALAR").setArray(order.length > 65535 ? next : Uint16Array.from(next)).setBuffer(buffer));
+        copy.addPrimitive(out);
+        kept += indices.length / 3;
+      }
+      // a copy that is not clearly lighter than the one before it is not worth a draw: stop here
+      if (!kept || kept > last * 0.85) { for (const p of copy.listPrimitives()) p.dispose(); copy.dispose(); break; }
+      const twin = doc.createNode(base + "_LOD" + lod.level).setMesh(copy).setMatrix(node.getMatrix()).setExtras({ sovereignLod: lod.level });
+      if (node.getSkin()) twin.setSkin(node.getSkin());
+      const parent = node.listParents().find((p) => p.propertyType === "Node" || p.propertyType === "Scene");
+      if (parent) parent.addChild(twin);
+      made.levels[lod.level - 1].triangles += kept;
+      last = kept; any = true;
+    }
+    if (any) { node.setName(base + "_LOD0"); made.meshes++; made.full += full; }
+    else made.skipped++;
+  }
+  if (!made.meshes) { log.push("No distance copies were made: every mesh is already under " + LOD_FLOOR + " triangles or would not get lighter."); return made; }
+  log.push("Made distance copies of " + count(made.meshes, "mesh", "meshes") + ": " + made.full + " triangles at full detail, "
+    + made.levels.filter((l) => l.triangles).map((l) => l.triangles + " as LOD" + l.level).join(", ") + "."
+    + (made.skipped ? " " + count(made.skipped, "small mesh was", "small meshes were") + " left as they are." : ""));
+  return made;
 }
 
 function mul(a, b) {
@@ -236,7 +333,21 @@ function measure(doc, byteLength) {
     return { name: tex.getName() || tex.getURI() || "", mime: tex.getMimeType() || "", width: size ? size[0] : 0, height: size ? size[1] : 0, bytes: image ? image.byteLength : 0 };
   });
   const bounds = sceneBounds(doc);
+  const lods = [];
+  for (const node of lodNodes(doc)) {
+    const level = lodLevel(node);
+    let row = lods.find((l) => l.level === level);
+    if (!row) { row = { level, triangles: 0, screen: (LODS[level - 1] || {}).screen || 0 }; lods.push(row); }
+    row.triangles += trianglesOf(node.getMesh());
+  }
+  lods.sort((a, b) => a.level - b.level);
+  // What it costs once loaded: textures unpacked with their mip chain, and every corner and triangle.
+  const memory = {
+    textures: Math.round(textures.reduce((n, t) => n + t.width * t.height * 4 * 4 / 3, 0)),
+    geometry: vertices * 32 + triangles * 12 + lods.reduce((n, l) => n + l.triangles * 12, 0)
+  };
   return {
+    lods, memory,
     bytes: byteLength || 0,
     nodes: root.listNodes().length,
     meshes: root.listMeshes().length,
@@ -504,6 +615,9 @@ export async function finishModel(bytes, userOptions = {}, env = {}) {
   // 5. textures
   progress("Textures", 0.7);
   await fitTextures(doc, options, env.codec, log);
+
+  // 5b. distance copies, made last so they carry every fix above
+  if (options.lods) { progress("Distance copies", 0.8); await addLods(doc, buffer, options, log); }
 
   // 6. write
   progress("Writing the file", 0.85);
@@ -2062,6 +2176,15 @@ function buildChecks(before, after, options, extra) {
       after.triangles + " triangles. Target " + options.triangles + "." + (over ? " Going lower would visibly change the shape." : ""),
       "Raise the target, or simplify the source model.");
   } else add("budget", "note", "Triangles", after.triangles + " triangles. No target was set.");
+  if (options.lods) {
+    const l = after.lods || [];
+    add("lods", l.length ? "pass" : "note", "Distance copies", l.length
+      ? "LOD0 " + after.triangles + " triangles" + l.map((x) => ", LOD" + x.level + " " + x.triangles).join("") + ". In Unity's LOD Group: "
+        + l.map((x) => "LOD" + x.level + " under " + Math.round(x.screen * 100) + " percent of screen height").join(", ") + ", hidden under " + Math.round(LOD_CULL * 100) + " percent."
+      : "None were made. The model is already light, or its shape would not hold with fewer triangles.");
+  }
+  add("memory", "note", "Memory when loaded", "About " + mb(after.memory.textures + after.memory.geometry) + " on the graphics card: textures " + mb(after.memory.textures)
+    + ", mesh " + mb(after.memory.geometry) + ". Was " + mb(before.memory.textures + before.memory.geometry) + ". Compressed texture formats in the game engine cut the texture share by four to eight times.");
   add("drawcalls", "note", "Draw calls", count(after.drawCalls, "draw call") + ", " + count(after.materials, "material") + ".");
 
   if (options.maxTexture) {
