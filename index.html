@@ -5,13 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="Sovereign Draft: touch-first 2D CAD for architectural drafting. DXF in/out, PDF to true scale, AI drafting.">
 <meta name="theme-color" content="#07101f">
-<title>Sovereign Draft</title>
+<title>Sovereign Draft | Free Browser CAD for 2D Drafting, DXF and PDF Sheets</title>
+<link rel="canonical" href="https://sovereign-draft-one.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sovereign Draft">
+<meta property="og:title" content="Sovereign Draft | Free Browser CAD for 2D Drafting, DXF and PDF Sheets">
+<meta property="og:description" content="Touch-first 2D CAD in the browser. DXF in and out, DWG export, issued PDF sheets to true scale, 3D solids and AI drafting. Free, MIT licensed, no account.">
+<meta property="og:url" content="https://sovereign-draft-one.vercel.app/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sovereign Draft","applicationCategory":"DesignApplication","operatingSystem":"Web","url":"https://sovereign-draft-one.vercel.app/","description":"Free browser CAD for architectural drafting: touch-first 2D drafting, DXF in and out, DWG export, issued PDF sheets to true scale, 3D solids and AI drafting. No account and no seat license.","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/matpcul-tech/Sovereign-draft","author":{"@type":"Person","name":"Matthew Culwell"}}
+</script>
+<style>
+/* Styles the plain-text version inside #app. The editor replaces it on load; it stays for readers that do not run scripts. */
+#static-content{height:100vh;height:100dvh;overflow-y:auto;background:#07101f;color:#e8e4dd;font-family:'Outfit',system-ui,sans-serif;line-height:1.65;padding:40px 22px}
+#static-content>div{max-width:760px;margin:0 auto}
+#static-content h1{font-family:'Playfair Display',Georgia,serif;color:#d4a843;font-size:34px;line-height:1.2;margin:0 0 14px;font-weight:600}
+#static-content h2{font-family:'Playfair Display',Georgia,serif;color:#d4a843;font-size:23px;margin:32px 0 10px;font-weight:600}
+#static-content p{margin:0 0 12px}
+#static-content ul{margin:0 0 12px 20px;padding:0}
+#static-content li{margin-bottom:6px}
+#static-content a{color:#00d4b8}
+</style>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="app"></div>
+<div id="app">
+<!-- Plain-text version for search engines, AI assistants and readers without scripts. The editor replaces it when it loads. -->
+<main id="static-content"><div>
+<h1>Sovereign Draft</h1>
+<p>Free CAD in your browser. Sovereign Draft is a touch-first 2D drafting app for plans, elevations and diagrams, with a 3D modelling kernel beside it. It opens with no account, no seat license, no trial and no watermark. It is MIT licensed.</p>
+<h2>What you can do</h2>
+<ul>
+<li>Draft in 2D with a command line and familiar keys: line, polyline, rectangle, circle, arc, hatch, text and dimensions that follow the geometry when it moves.</li>
+<li>Open and save DXF, export DWG, and keep drawings as JSON.</li>
+<li>Issue sheets as PDF to true scale, with a title block and standard lineweights, up to a 24 by 36 sheet set.</li>
+<li>Model in 3D with box, cylinder, extrude, revolve, loft and sweep solids, union and subtract, and STL, OBJ and glTF export.</li>
+<li>Turn one model into a whole set: a plan per storey, a roof plan, four elevations and sections.</li>
+<li>Ask the AI to draft from a sentence. Drafting with Grok is free in the app, and you can add your own Anthropic key as a fallback.</li>
+<li>Work in feet, millimetres or metres.</li>
+<li>Share a drawing as a link. The drawing is packed into the link itself.</li>
+</ul>
+<h2>Where your drawings live</h2>
+<p>On your device. Geometry is local and no server holds your drawings. The only optional network call is to an AI provider when you ask it to draft.</p>
+<h2>What it is not</h2>
+<p>Sovereign Draft is not a replacement for a licensed professional of record, and it is not a full BIM, CAM or solid-modelling suite. You can sell prints you drew. The software cannot stamp them.</p>
+<h2>Learn it</h2>
+<p>The <a href="guide.html">Field Guide</a> walks the whole app in ten short sections, from first tap to an issued sheet set. The source is on <a href="https://github.com/matpcul-tech/Sovereign-draft">GitHub</a>.</p>
+<p>Built by Matthew Culwell, <a href="https://www.sovereignshieldtechnologies.com/">Sovereign Shield Technologies</a>, Ada, Oklahoma.</p>
+</div></main>
+</div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
