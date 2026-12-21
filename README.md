@@ -1,10 +1,12 @@
 # Sovereign Draft
 
+**Open it:** [sovereign-draft-one.vercel.app](https://sovereign-draft-one.vercel.app) (also on [GitHub Pages](https://matpcul-tech.github.io/Sovereign-draft/))
+
 **Issued 2D, touchable 3D, free. One plan becomes a documented building.**
 
 [![CI](https://github.com/matpcul-tech/Sovereign-draft/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/matpcul-tech/Sovereign-draft/actions/workflows/ci.yml) · v1.8.0 · MIT · no account · no seat
 
-The CAD you open without a license — and shouldn’t need one.
+The CAD you open without a license, and shouldn't need one.
 
 Browser CAD: 2D drafting for the 80% of drawings that are plans, elevations, and diagrams, plus a mesh 3D kernel where every volume is exact. Decimal feet, Y-up, dimensions to the nearest ½″. JSON lives in git next to the code. A sentence can become a sheet set; four commands turn a floor plan into a dormered multi-story building with a numbered drawing set. The drawing stays on the device until you export.
 
@@ -22,13 +24,13 @@ import { open, sheetset, toPDF, toDXF, toDWG, toJSON } from 'sovereign-draft'
 const doc = open(dxfText, 'plan.dxf')
 const set = sheetset(doc)
 writeFileSync('plan.pdf', toPDF(set), 'latin1')
-writeFileSync('plan.dxf', toDXF(set))           // R2000 — AutoCAD Open path
+writeFileSync('plan.dxf', toDXF(set))           // R2000: AutoCAD Open path
 writeFileSync('plan.dwg', Buffer.from(toDWG(set)))
 ```
 
 The editor is a PWA. The kernel is the product (`src/api.js`). No DOM.
 
-New here? The **[Field Guide](https://matpcul-tech.github.io/Sovereign-draft/guide.html)** walks the whole app in ten short sections, from first tap to issued sheet set. It ships with the app — type `HELP` in the editor, or open it from the menu.
+New here? The **[Field Guide](https://matpcul-tech.github.io/Sovereign-draft/guide.html)** walks the whole app in ten short sections, from first tap to issued sheet set. It ships with the app: type `HELP` in the editor, or open it from the menu.
 
 Starters in `examples/`:
 
@@ -54,12 +56,12 @@ Starters in `examples/`:
 | Wing roofs with real valleys over L / T / U plans; gabled dormers by point and width | A framing package |
 | Model takeoff (`QTO`): footprint, surface, volume per solid, straight from the meshes | A cost estimate |
 | Feature control frames, datums, ± tolerances (`FCF` / `DATUM`) | A frame without a number |
-| Isolated detail sheets (`DET`) — a tighter viewport, not a copy | |
+| Isolated detail sheets (`DET`): a tighter viewport, not a copy | |
 | Grok drafts for free (optional Anthropic fallback) | |
 | `XREF` / `BIND`, JSON in git, share link in the URL hash | A server that holds your drawings |
 | Millimetres or metres on the glass | A CAD license |
 
-A cabin floor plan with walls, doors, rooms, dims, and a G-001/A-101 set is the job. A rocket silhouette with a parts table is a general arrangement, not a build spec — we will not pretend otherwise.
+A cabin floor plan with walls, doors, rooms, dims, and a G-001/A-101 set is the job. A rocket silhouette with a parts table is a general arrangement, not a build spec: we will not pretend otherwise.
 
 You can sell prints you drew. You cannot stamp them as a PE unless you are one. The software does not become the stamp.
 
@@ -110,7 +112,7 @@ Copy share link (Sheet menu) puts a gzipped drawing in the URL hash. No server. 
 
 A first visit walks the sample cabin through MODEL and ROOF once, skippable and undoable, so the building pipeline introduces itself. The tool rail shows one row at a time behind Draw / Modify / Issue / Build tabs; the tab you leave it on survives reloads, and picking a tool by key or command pulls its row forward. In 3D the Build row is pinned.
 
-**Wall mode** draws two parallel faces + caps. Thickness chip: 4″ / 6″ / 8″. Walls **heal as you draw** — L-corners miter and T-junctions recut automatically. Doors and windows are **dynamic INSERT blocks**: stretch the width grip, tap the diamond to flip swing, type `2'6"` with the door selected. They recut the host wall. **Explode** (`XP`) yields ordinary lines and arcs. Fixtures (stove, bed, …) are the same INSERT type with rotate + flip grips.
+**Wall mode** draws two parallel faces + caps. Thickness chip: 4″ / 6″ / 8″. Walls **heal as you draw**: L-corners miter and T-junctions recut automatically. Doors and windows are **dynamic INSERT blocks**: stretch the width grip, tap the diamond to flip swing, type `2'6"` with the door selected. They recut the host wall. **Explode** (`XP`) yields ordinary lines and arcs. Fixtures (stove, bed, …) are the same INSERT type with rotate + flip grips.
 
 **Live rooms** (`ROOMS`): closed wall loops become named rooms with live SF. Turn auto-rooms on and the labels follow as walls move. Text inside a loop names the room.
 
@@ -182,30 +184,30 @@ The sample cabin includes live rooms, a 12′ column grid, tagged doors, a door 
 
 **SVG** export (`SVG` or Sheet menu) for Illustrator / web. Object snaps include **TAN** from the last point onto a circle.
 
-Layers lock (click the padlock — locked objects can't be selected) and a **P** plot flag (off = skip in PDF / SVG).
+Layers lock (click the padlock: locked objects can't be selected) and a **P** plot flag (off = skip in PDF / SVG).
 
 ## Paper space
 
-One model space + N layouts. Each layout has a sheet (Letter / Tabloid / Arch D / Arch D portrait), plot scale, and viewports that clip + scale model geometry. PDF export plots an **issued sheet**: double border, ISO 128 lineweights (WALLS 0.50 mm, DIMS 0.18 mm), a scale bar, a title block (ISSUED BY / PROJECT / DRAWING TITLE / SCALE / SHEET), and your company copyright. Set the firm name, copyright line and “drawn by” in the Sheet menu — they stamp every page and stay on this device.
+One model space + N layouts. Each layout has a sheet (Letter / Tabloid / Arch D / Arch D portrait), plot scale, and viewports that clip + scale model geometry. PDF export plots an **issued sheet**: double border, ISO 128 lineweights (WALLS 0.50 mm, DIMS 0.18 mm), a scale bar, a title block (ISSUED BY / PROJECT / DRAWING TITLE / SCALE / SHEET), and your company copyright. Set the firm name, copyright line and “drawn by” in the Sheet menu: they stamp every page and stay on this device.
 
 **Sheet set** (`SHEETSET` / `SS`, or Sheet → Generate sheets) is the generator that turns one model into a print set:
 
-- **G-001** cover — drawing index plus a **parts schedule** (`MARK` / `QTY` / `DESCRIPTION` / `SIZE` / `MATL` when a material was named) or a room schedule on floor plans. Marks (`P-01`, or the mark on the callout) are assigned here.
-- **A-101** overall — the full model, with envelope height and width stamped only if the drawing had no dims of its own
+- **G-001** cover: drawing index plus a **parts schedule** (`MARK` / `QTY` / `DESCRIPTION` / `SIZE` / `MATL` when a material was named) or a room schedule on floor plans. Marks (`P-01`, or the mark on the callout) are assigned here.
+- **A-101** overall: the full model, with envelope height and width stamped only if the drawing had no dims of its own
 - **A-102…** one sheet per room or labeled station, except that a room sheet whose printed window an earlier sheet at the same scale already shows in full folds into that sheet and lends it its name. That sheet’s spec table lists only the parts in that window. Mark bubbles sit on the view.
 
 **Marks.** An entity can carry `mark` plus `attributes` (`type`, `material`, `size`, `qty`, `label`). AI drafting writes them; `SHEETSET` writes them from callouts; JSON can carry them. Sheet → **Keynote legend** lists what this sheet actually shows. Sheet → **Mark schedule** tabulates `MARK` / `QTY` / `TYPE` / `MATERIAL` / `SIZE`.
 
-`SIZE` is measured from that mark’s geometry — the same bbox path as stretch / `AA` / `LI`. Nine copies of one mark measure **one instance**, not the envelope of all nine. Authored `attributes.size` wins. A constant stamped onto every different part (`X x 14'-0` on the nose, the tank, and the engines) loses to the measurement.
+`SIZE` is measured from that mark’s geometry: the same bbox path as stretch / `AA` / `LI`. Nine copies of one mark measure **one instance**, not the envelope of all nine. Authored `attributes.size` wins. A constant stamped onto every different part (`X x 14'-0` on the nose, the tank, and the engines) loses to the measurement.
 
-Envelope dims stay on the overall sheet. A dim belongs to a view only when **both origins** sit in that window, so a 230 ft overall does not leak onto A-105 — not in the plot, and not in that sheet’s legend or schedule.
+Envelope dims stay on the overall sheet. A dim belongs to a view only when **both origins** sit in that window, so a 230 ft overall does not leak onto A-105: not in the plot, and not in that sheet’s legend or schedule.
 
 Quantities come from marks and `x9`-style labels. Materials stay blank unless named. Export all sheets as one PDF from the Sheet menu. PageUp / PageDown walks the set.
 
 A sheet set is a general arrangement plus a schedule. It is not a manufacturing package.
 
 
-**Section** (`SE`): two picks draw a cutting plane. Walls and profiles the plane crosses become hatched bars at true thickness. Height is 8'-0" ASSUMED unless a wall carries `attrs.height` — we will not pretend a floor plan knew a story. A new S-A sheet opens on that view.
+**Section** (`SE`): two picks draw a cutting plane. Walls and profiles the plane crosses become hatched bars at true thickness. Height is 8'-0" ASSUMED unless a wall carries `attrs.height`: we will not pretend a floor plan knew a story. A new S-A sheet opens on that view.
 
 **Detail** (`DET`): two corners open D-1 as a tighter viewport onto the same model (geometry is not copied) and stamp a bubble on the current sheet.
 
@@ -239,7 +241,7 @@ From any repo:
     pdf: cabin.pdf
 ```
 
-Embed a drawing in your page (chrome off), or email `--html` — a single file with the SVG, the schedule, and the JSON so it can be opened again. No server.
+Embed a drawing in your page (chrome off), or email `--html`: a single file with the SVG, the schedule, and the JSON so it can be opened again. No server.
 
 ```html
 <iframe src="embed.html?src=plan.json"></iframe>
@@ -252,9 +254,9 @@ Embed a drawing in your page (chrome off), or email `--html` — a single file w
 
 ## Files
 
-The project JSON is the source of truth — plain objects, diffable in git, next to the repo. DXF, DWG and PDF are exports.
+The project JSON is the source of truth: plain objects, diffable in git, next to the repo. DXF, DWG and PDF are exports.
 
-**Open** (`OPEN`, Sheet → Open drawing, or drop a file) replaces the sheet. **Insert DXF** (`DXFIN`) merges into the current drawing. `.json` project files open the same way. **DWG** opens in the browser: misnamed DXF files are read directly; real DWG is parsed via LibreDWG wasm, loaded only when you open a `.dwg` (GPL parser, not bundled). If the wasm is blocked, Save As DXF in the other program and Open here. Paperspace (VIEWPORT, LAYOUT, group 67=1) is kept — it is not dropped on open.
+**Open** (`OPEN`, Sheet → Open drawing, or drop a file) replaces the sheet. **Insert DXF** (`DXFIN`) merges into the current drawing. `.json` project files open the same way. **DWG** opens in the browser: misnamed DXF files are read directly; real DWG is parsed via LibreDWG wasm, loaded only when you open a `.dwg` (GPL parser, not bundled). If the wasm is blocked, Save As DXF in the other program and Open here. Paperspace (VIEWPORT, LAYOUT, group 67=1) is kept: it is not dropped on open.
 
 **Units.** World units are decimal feet, Y-up. The writer stamps `$INSUNITS=2`. The reader honors `$INSUNITS` (inches, mm, cm, meters → feet). If the header is missing and coordinates look like millimetres (max > 2000), they are scaled to feet; otherwise feet are assumed. A 36 ft cabin is never auto-scaled.
 
@@ -262,7 +264,7 @@ The project JSON is the source of truth — plain objects, diffable in git, next
 
 **Out:** Default **R2000 DXF** (`$ACADVER AC1015`): TABLES (VPORT, LTYPE, LAYER, STYLE, DIMSTYLE, BLOCK_RECORD), `*MODEL_SPACE` / `*PAPER_SPACE`, DIMENSION objects (codes 10/11/13/14/70), LAYOUT + VIEWPORT so paperspace survives. R12 is still available and still explodes inserts, rooms and dims to ordinary geometry.
 
-**DWG** (`DWGOUT`) writes AC1015 this app reopens, with the same R2000 DXF inside and 3DFACE from the extrusion. Autodesk’s native DWG is still proprietary — if their Open refuses the binary, the DXF R2000 is the interchange they document. We do not rename a DXF and call it a DWG.
+**DWG** (`DWGOUT`) writes AC1015 this app reopens, with the same R2000 DXF inside and 3DFACE from the extrusion. Autodesk’s native DWG is still proprietary: if their Open refuses the binary, the DXF R2000 is the interchange they document. We do not rename a DXF and call it a DWG.
 
 ## One model, whole set
 
@@ -407,17 +409,17 @@ The written file gets the same checks a finished file gets, measured on its own 
 
 ## AI drafting
 
-Grok drafts in this app — tap AI, describe the building or part, no key. Optional Anthropic key in settings is a fallback only. **Adds only** — undo drops a pass. Sheet-context mode reads existing walls and appends. Invalid JSON is retried once, then toasted. Never deletes user entities.
+Grok drafts in this app: tap AI, describe the building or part, no key. Optional Anthropic key in settings is a fallback only. **Adds only**: undo drops a pass. Sheet-context mode reads existing walls and appends. Invalid JSON is retried once, then toasted. Never deletes user entities.
 
-The model is asked for a constrained schema (not leftover raw lines): walls, openings, fixtures, rooms, dims, profiles, centerlines, callouts, GD&T frames, cutting planes. `drawingType` (`plan` / `elevation` / `section` / `part` / `diagram`) gates what is legal — a rocket does not get door swings; a floor plan does not get a nose cone.
+The model is asked for a constrained schema (not leftover raw lines): walls, openings, fixtures, rooms, dims, profiles, centerlines, callouts, GD&T frames, cutting planes. `drawingType` (`plan` / `elevation` / `section` / `part` / `diagram`) gates what is legal: a rocket does not get door swings; a floor plan does not get a nose cone.
 
-Mark repeated parts (`"mark":"M1D"`, `"attrs":{"qty":9,"size":"…","material":"…"}`) so they schedule. Include material only when the user named one. A drawing with no dimensions cannot be built from — the model is told to emit overall height, width, and stations. A feature control frame without a tolerance is dropped.
+Mark repeated parts (`"mark":"M1D"`, `"attrs":{"qty":9,"size":"…","material":"…"}`) so they schedule. Include material only when the user named one. A drawing with no dimensions cannot be built from: the model is told to emit overall height, width, and stations. A feature control frame without a tolerance is dropped.
 
 The app snaps to a 6″ grid, fillets wall corners, hatches rooms, and places overall + room dimensions.
 
 ## Status & properties
 
-Status bar: X, Y, last length, last angle, SNAP / ORTHO / POLAR / WALL. Context chips **LT**, **LW**, **DIM**, and **DXF** (R2000 / R12) cycle current linetype, millimetre lineweight, dim style, and DXF version — they also apply to the selection. Properties (the sheet button): edit layer, linetype, lineweight, dim style; length and area are read-only. Command history in the Sheet menu. Draw vs Modify are two independently swipeable rows so the toolstrip stays usable on a phone.
+Status bar: X, Y, last length, last angle, SNAP / ORTHO / POLAR / WALL. Context chips **LT**, **LW**, **DIM**, and **DXF** (R2000 / R12) cycle current linetype, millimetre lineweight, dim style, and DXF version: they also apply to the selection. Properties (the sheet button): edit layer, linetype, lineweight, dim style; length and area are read-only. Command history in the Sheet menu. Draw vs Modify are two independently swipeable rows so the toolstrip stays usable on a phone.
 
 **Hatch (`K`):** tap a closed polyline or tap *inside* a closed shape / circle. Tap an existing hatch to cycle ANSI31 → ANSI32 → NET → SOLID. Or draw a boundary and Close.
 
@@ -440,14 +442,14 @@ Autosave to `localStorage`. No account, no backend. Grok drafting uses the app o
 
 ## Status
 
-**v1.8.0** — Issued 2D, touchable 3D, one plan becomes a documented building.
+**v1.8.0**: Issued 2D, touchable 3D, one plan becomes a documented building.
 
 Shipped: kernel + CLI + embed, honest AI, Grok drafting with no key, R2000 DXF AutoCAD Open path (island hatches round-trip both ways), DWG this app reopens, paperspace kept on open, associative dims that follow a stretch, issued 24×36 PDF with ISO lineweights and embedded fonts, cutting-plane sections, isolated details, feature control frames, ± tolerances. Mesh 3D on an exact CSG kernel: primitives, extrude / revolve / loft / sweep, push-pull face editing, edit mode (E, Tab, or the EDIT button on the 3D rail, then grab any vertex, edge or face of a solid and drag it, snapped and typed), precision touch (vertex and midpoint inference snapping, typed distances, rotate, copy), measure, STL both ways, OBJ/glTF out. The building pipeline: MODEL, STACK, wing roofs with valleys, dormers, per-storey plans, roof plan, hidden-line elevations, sections that see beyond the cut, DRAWINGS SHEETS, QTO. The archviz layer: almanac-tested SUN with true shadows, MAT materials, RENDER to print-resolution PNG or placed on the drawing, saved named cameras, two-point perspective, TURNTABLE orbit video, WALK flythroughs along a spline of saved views. Starters: cabin, plate, GA, 3D bracket.
 
 Three layers of proof, all in the repo: unit tests against closed forms (`npm test`), a headless smoke check that the built app paints (`npm run smoke` equivalent via `scripts/smoke.mjs`), and a full acceptance run that drives every feature in one continuous session with real pointer events (`npm run accept`). Performance claims are reproducible: `scripts/csgbench.mjs` and `scripts/drawbench.mjs`.
 - `npm run job`: the one real job, timed. Walls, openings, rooms, MODEL, ROOF, DORMER, DRAWINGS, Export PDF, driven through the built app by pointer, chip and menu the way a person does it. Any step that changes nothing and says nothing fails the run.
 
-Still ahead: ODA-grade DWG that every AutoCAD build opens without Recover, B-rep solids, a hosted share link (maybe), inference-grade 3D snapping. Collaboration only after the kernel is something you can import — it already is.
+Still ahead: ODA-grade DWG that every AutoCAD build opens without Recover, B-rep solids, a hosted share link (maybe), inference-grade 3D snapping. Collaboration only after the kernel is something you can import: it already is.
 
 ```
 npm test
