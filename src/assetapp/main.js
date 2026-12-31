@@ -39,7 +39,12 @@ host.innerHTML = `
     <p class="lead">GLB, glTF, FBX, OBJ, DAE, 3DS, 3MF, USDZ, STL or PLY, or a ZIP that holds one. If the model has separate texture or .bin files, pick them together with it.</p>
     <p class="lead">The file is processed on this device. Nothing is uploaded.</p>
     <p class="status" id="loadstatus"></p>
+    <div class="orbuild"><span>or start from nothing</span></div>
+    <button class="btn big" id="startbuild">Build a car</button>
+    <p class="lead">Pick a body, change its shape and paint, and download it ready for a game.</p>
   </section>
+
+  <section class="card builder" id="builder" hidden></section>
 
   <section class="card view" id="view" hidden>
     <p class="name" id="name"></p>
@@ -102,6 +107,7 @@ function startWorker() {
   };
 }
 async function direct(kind, payload, onProgress) {
+  if (kind === "buildcar") return (await import("./carbuild.js")).buildCar(payload.choice);
   const [{ finishModel, inspectModel }, { browserCodec }, { validate }] = await Promise.all([import("./engine.js"), import("./codec.js"), import("./validate.js")]);
   const env = { codec: browserCodec, materials: browserMaterials(browserCodec, import.meta.env.BASE_URL), validate, onProgress };
   if (kind === "inspect") return inspectModel(payload.bytes);
@@ -118,6 +124,20 @@ function run(kind, payload, onProgress = () => {}) {
     worker.postMessage({ id, kind, ...payload });
   });
 }
+
+// ---- building a car from nothing ----
+let builder = null;
+const keep = (bytes, name, type) => { const url = URL.createObjectURL(new Blob([bytes], { type })), link = document.createElement("a"); link.href = url; link.download = name; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); };
+async function openBuilder() {
+  $("#drop").hidden = true; $("#builder").hidden = false; $("#main").classList.add("building");
+  if (!builder) builder = (await import("./buildcar.js")).createCarBuilder({
+    host: $("#builder"), build: (choice) => run("buildcar", { choice }), save: (bytes, name) => keep(bytes, name, "model/gltf-binary"),
+    finish: async (bytes, name) => { closeBuilder(); await load([new File([bytes], name, { type: "model/gltf-binary" })]); }, close: closeBuilder
+  });
+  window.scrollTo(0, 0);
+}
+function closeBuilder() { $("#builder").hidden = true; $("#drop").hidden = false; $("#main").classList.remove("building"); }
+$("#startbuild").addEventListener("click", () => { void openBuilder(); });
 
 // ---- loading ----
 $("#pick").addEventListener("click", () => $("#file").click());
@@ -377,4 +397,4 @@ function markTouched() {
 }
 
 // test hooks: lets a script drive the page without a file dialog
-window.sovereignAsset = { state, load, get touch() { return touch; } };
+window.sovereignAsset = { state, load, openBuilder, get builder() { return builder; }, get touch() { return touch; } };
