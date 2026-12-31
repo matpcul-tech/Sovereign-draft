@@ -322,6 +322,8 @@ Esc once returns to orbit. Esc again returns to plan.
 
 `/asset.html` is its own app: load any 3D model, see what is wrong with it, finish it, download it. It runs on the device. No file is uploaded.
 
+**Build a car** makes one from nothing. Pick a body (sedan, classic or executive sedan, coupe, wagon, lowrider, minivan, pickup, SUV, van, limo, police, taxi), change its length, width, height, wheels, ride height, windshield lean and squareness, pick paint, wheels, trim and the plate, and download a GLB in meters with the front to +Z. The body is stretched over its lines, the windows, lamps and doors are cut into it with real gaps, and the four wheels are parts of their own on their hubs. No scan and no picture goes in. The code is `src/assetapp/carplan.js` (the measures), `carbuild.js` (the car) and `buildcar.js` (the screen).
+
 It opens GLB and glTF directly, and converts FBX, OBJ (with its MTL and textures), DAE, 3DS, 3MF, USDZ, STL and PLY to GLB on load. A ZIP is opened first and the model inside is read with its textures, whatever folder they are in, so a download can be picked as it came. TGA and BMP textures are read. A model that names a texture file that did not come with it still loads: the texture is left off and named, and nothing is fetched from the network. A file with no mesh in it, an unknown format and a damaged ZIP each get a plain message. On load it reports triangles, size, textures and every defect it found. `Finish` then:
 
 - removes triangles with no area and repeated triangles
